@@ -8,8 +8,7 @@
   you can save and share.
 - **Drawn in code:** no models, no textures, no bloom pass. One HTML file on Three.js.
 - **Scalable:** crisp from a phone or TV stick up to a 4K monitor, with lighter settings for weak hardware.
-- **HUD-ready:** add it to any page with one script tag and one element: transparent background, circle or octagon
-  cutouts.
+- **HUD-ready:** add it to your HUD with just 2 lines of HTML. Transparent background, circle or octagon cutouts.
 
 ### ▶ [Live demo: open it and press speak, think, alert or spin](https://dominic-shirazi.github.io/silicon-soul/sphere.html)
 
