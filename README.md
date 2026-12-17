@@ -5,9 +5,42 @@ Inspired by sci-fi holograms. Every line is a glowing stroke with real width, so
 same on a phone, a TV stick or a 4K monitor. Its motion can follow your PC's load, a voice, and events from other
 programs, and it embeds in any page with a transparent background.
 
-| Default | Ice palette | Retro pixel |
-|---|---|---|
-| ![Default](docs/default.png) | ![Ice palette](docs/ice.png) | ![Retro pixel preset](docs/retro-pixel.png) |
+### ▶ [Live demo: open it and press speak, think, alert or spin](https://dominic-shirazi.github.io/silicon-soul/sphere.html)
+
+Runs in any browser, phones included. Open the panel's **Try it** folder for the test buttons, or drop an audio file
+on the page to watch it react to real sound.
+
+![Silicon Soul: tasks, speech, thinking, alert and spin](docs/overview.gif)
+
+### Two ways to show speech
+
+| Ripples: rings of light sweep round from behind the sphere | Patches: board clusters flicker with four voice bands |
+|---|---|
+| ![Speaking with ripples](docs/speak-ripples.gif) | ![Speaking with patches](docs/speak-patches.gif) |
+
+Pick one in the panel (**Speaking → board effect**) or with `?speak_fx=ripples|patches|both`. The test voices are
+synthetic; plug in a microphone, a recording or the HTTP voice API for the real thing.
+
+![Think, alert and spin events](docs/events.gif)
+*Events: think (a slow swell), alert, spin.*
+
+### Lots of colour options
+
+**8 palettes, and every layer can take its own colour.** Pick them in the panel or the URL (`?palette=Ice`,
+`?pal_surface=Gold&pal_outerArcs=Red`).
+
+![The eight palettes](docs/palettes.png)
+
+| Every layer a different colour | Default | Ice palette | Retro pixel preset |
+|---|---|---|---|
+| ![Every layer a different colour](docs/mixed.png) | ![Default](docs/default.png) | ![Ice palette](docs/ice.png) | ![Retro pixel preset](docs/retro-pixel.png) |
+
+### Skins
+
+![Every skin in the dropdowns](docs/skins.png)
+
+![The settings panel](docs/panel.png)
+*The panel: test buttons, presets, and a folder per part. Hover any control for what it does; SETTINGS.md explains them all.*
 
 ![HUD embed demo](docs/hud.png)
 *`examples/hud.html`: circle and octagon cutouts, a host-side CSS mask, and an overlay frame on a light page.*

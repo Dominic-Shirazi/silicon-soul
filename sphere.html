@@ -2853,7 +2853,7 @@ window.holo = { spawnCarrier, SKINS, pause(v = true) { paused = v; }, exposure, 
   solo(on = true) { SOLO = on; for (const o of root.children) if (o !== surface.mesh) o.visible = !on; face.visible = !on; surface.mat.uniforms.uAlpha.value = on ? 0.12 : 1; },   // debug: chips alone
   event: onEvent, metrics: applyMetrics, audio: { play: playAudio, mic: micOn, stop: stopAudio, voice: synthVoice, AUD }, preset: loadPresetByName, presets: BUILTIN, P, RIP, speaking: updateSpeaking, arcs, panels, carriers, chunks, tiles, links, VOX, SIG, counts: strokeCounts, insp, camera, controls, get surface() { return surface; }, rebuild: rebuildAll,
   bench, RQ, render, fitMip: () => MIPFIT, strokeCount,
-  ff(sec) { for (let i = 0; i < sec * 30; i++) step(1 / 30); },
+  ff(sec) { const n = Math.max(1, Math.ceil(sec * 30 - 1e-6)); for (let i = 0; i < n; i++) step(sec / n); },   // steps of at most 1/30 s; any length (1/60 for 60 fps captures)
   tileLift(i, h) { if (tiles[i]) tiles[i].ovr = h; },
   viewChunk(i = 0, dist = 2.6, tilt = 0.35) { P.rotation = 0; controls.minDistance = 0.1; root.updateMatrixWorld(true); const c = chunks[i], w = c.dir.clone().applyMatrix4(surface.mesh.matrixWorld).normalize();   // debug: look at a chunk
     const [e] = tangents(w); camera.position.copy(w.clone().applyAxisAngle(e, tilt).multiplyScalar(dist)); controls.target.copy(w.multiplyScalar(0.9)); controls.update(); },
