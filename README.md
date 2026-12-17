@@ -24,7 +24,7 @@ synthetic; plug in a microphone, a recording or the HTTP voice API for the real 
 ### Same parts, very different look
 
 <table><tr>
-<td><img src="docs/different.gif" width="480" alt="The Different preset, recorded on a phone"></td>
+<td><video src="https://github.com/user-attachments/assets/337ce504-bab5-49b0-ac89-5ec3b214baf4" width="480" controls muted></video></td>
 <td><img src="docs/presets-panel.jpg" height="382" alt="The panel: pick a preset, or name and save your own"></td>
 </tr></table>
 
