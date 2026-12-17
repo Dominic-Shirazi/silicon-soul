@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+.playwright-mcp/
+# private study material and early experiments: keep local only, never publish
+reference/
+index.html
+preview.png
+match.html
+# three.js add-ons: only the files the page imports
+vendor/jsm/**
+!vendor/jsm/**/
+!vendor/jsm/controls/OrbitControls.js
+!vendor/jsm/libs/lil-gui.module.min.js
+!vendor/jsm/postprocessing/Pass.js
