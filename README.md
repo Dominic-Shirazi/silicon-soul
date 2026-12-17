@@ -31,6 +31,9 @@ synthetic; plug in a microphone, a recording or the HTTP voice API for the real 
 <table><tr>
 <td><video src="https://github.com/user-attachments/assets/337ce504-bab5-49b0-ac89-5ec3b214baf4" width="480" controls muted></video></td>
 <td><img src="docs/presets-panel.jpg" height="382" alt="The panel: pick a preset, or name and save your own"></td>
+</tr><tr>
+<td><video src="https://github.com/user-attachments/assets/74df3f9a-cd85-4396-a989-05d10892cead" width="480" controls muted></video></td>
+<td><b>Glacier</b> (<code>?preset=glacier</code>): the Ice palette with no glow, a coarse hex board, crystal shards, fiber-bundle arcs, a white outer core and a swarm of bright electrons, with the camera held still.</td>
 </tr></table>
 
 *The **Different** preset (`?preset=different`), recorded on a phone: nothing but settings changed. No glow, 3 px lines, a far side twice as
