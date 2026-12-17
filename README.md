@@ -1,9 +1,15 @@
 # Silicon Soul
 
-A living circuit-board planet drawn entirely in code: no models, no textures, one HTML file on Three.js r170.
-Inspired by sci-fi holograms. Every line is a glowing stroke with real width, so it needs no bloom pass and looks the
-same on a phone, a TV stick or a 4K monitor. Its motion can follow your PC's load, a voice, and events from other
-programs, and it embeds in any page with a transparent background.
+**A living circuit-board planet that reacts to the real world.** Fully customizable, drawn entirely in code.
+
+- **Reactive:** your voice, an assistant's voice, CPU and RAM load, GPU utilization, network traffic, running
+  processes, or any event you send it over HTTP or from a web page.
+- **Customizable:** 8 palettes with a colour per layer, swappable skins for every part, dozens of settings, and presets
+  you can save and share.
+- **Drawn in code:** no models, no textures, no bloom pass. One HTML file on Three.js.
+- **Scalable:** crisp from a phone or TV stick up to a 4K monitor, with lighter settings for weak hardware.
+- **HUD-ready:** add it to any page with one script tag and one element: transparent background, circle or octagon
+  cutouts.
 
 ### ▶ [Live demo: open it and press speak, think, alert or spin](https://dominic-shirazi.github.io/silicon-soul/sphere.html)
 
