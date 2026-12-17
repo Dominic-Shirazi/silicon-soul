@@ -87,6 +87,7 @@ The panel's **preset** dropdown (top) and `?preset=<id>` pick a built-in look:
 | `violet-orbit` | Violet palette; truss arcs, monolithic inner arcs, ring stacks, orbital-bus surface. |
 | `emerald-grid` | Green palette; armour-plate arcs, data cubes, manhattan surface, hex outer core. |
 | `different` | The creator's own: no glow, thick crisp lines, violet board on a 120 grid, a double-size amber outer core, red lightning storm (13 strikes/s), quarter-res jump-flood halo. |
+| `glacier` | The creator's second: Ice, no glow, a coarse hex board, crystal shards and fiber-bundle arcs, a white outer core, a still camera, and a swarm of bright electrons. |
 
 Your own presets live in the **Presets** folder (save, load, copy and paste as JSON; stored in the browser's
 localStorage). `?preset=name` loads those too; a saved preset wins over a built-in with the same name.
