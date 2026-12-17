@@ -23,10 +23,14 @@ synthetic; plug in a microphone, a recording or the HTTP voice API for the real 
 
 ### Same parts, very different look
 
-![The Different preset, with its Look and Surface board settings](docs/different.gif)
-*The **Different** preset (`?preset=different`): nothing but settings changed. No glow, 3 px lines, a far side twice as
+<table><tr>
+<td><img src="docs/different.gif" width="480" alt="The Different preset, recorded on a phone"></td>
+<td><img src="docs/presets-panel.jpg" height="382" alt="The panel: pick a preset, or name and save your own"></td>
+</tr></table>
+
+*The **Different** preset (`?preset=different`), recorded on a phone: nothing but settings changed. No glow, 3 px lines, a far side twice as
 bright, a violet board on a finer routing grid, the outer core doubled in size, and 13 branching lightning strikes a
-second.*
+second. Make your own the same way: change anything, then name it and **save preset** (or **copy JSON** to share it).*
 
 ### Lots of colour options
 
