@@ -2689,6 +2689,11 @@ const BUILTIN = {
     skin: { arc: 'truss', inner: 'mono', floater: 'rings', surface: 'orbital', outerSurface: 'maze' } },
   'emerald-grid': { name: 'Emerald grid', palette: 'Green', pal: { outerCore: 'global', lightning: 'White' }, rotation: 1.5,
     skin: { arc: 'plates', floater: 'cube', surface: 'manhattan', outerSurface: 'hex' } },
+  // the creator's own: thick crisp lines, no glow, a huge outer core, a storm of red lightning. Same parts, settings only.
+  'different': { name: 'Different', gain: 0.3, glow: 0, width: 3, depthFade: 2, grid: 120, limbK: 0.7, arcs: 7, rotation: 4, activity: 4, seed: 1,
+    ocSize: 2, boltRate: 13, electrons: 0.25, pk: 4.75, spokes: true, autoOrbit: true, grow: 2.2, lightning: 2,
+    pal: { outerArcs: 'Gold', surface: 'Violet', outerCore: 'Amber', inner: 'Green', core: 'Red', lightning: 'Red', electrons: 'Green' },
+    rq: { halo: 0.25, near: 0, glow: 'jfa', up: 'cubic', scale: 1, fps: 0 } },
 };
 const builtin = id => { const b = BUILTIN[id]; if (!b) return null; const o = JSON.parse(JSON.stringify(FACTORY));
   for (const [k, v] of Object.entries(b)) if (k !== 'name') { if (v && typeof v === 'object') Object.assign(o[k], v); else o[k] = v; } return o; };

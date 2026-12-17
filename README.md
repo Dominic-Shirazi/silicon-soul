@@ -21,8 +21,12 @@ on the page to watch it react to real sound.
 Pick one in the panel (**Speaking → board effect**) or with `?speak_fx=ripples|patches|both`. The test voices are
 synthetic; plug in a microphone, a recording or the HTTP voice API for the real thing.
 
-![Think, alert and spin events](docs/events.gif)
-*Events: think (a slow swell), alert, spin.*
+### Same parts, very different look
+
+![The Different preset, with its Look and Surface board settings](docs/different.gif)
+*The **Different** preset (`?preset=different`): nothing but settings changed. No glow, 3 px lines, a far side twice as
+bright, a violet board on a finer routing grid, the outer core doubled in size, and 13 branching lightning strikes a
+second.*
 
 ### Lots of colour options
 
@@ -73,6 +77,7 @@ The panel's **preset** dropdown (top) and `?preset=<id>` pick a built-in look:
 | `ice-lattice` | Ice palette; fiber-bundle arcs, lattice inner arcs, crystal shards, hex-lattice surface. |
 | `violet-orbit` | Violet palette; truss arcs, monolithic inner arcs, ring stacks, orbital-bus surface. |
 | `emerald-grid` | Green palette; armour-plate arcs, data cubes, manhattan surface, hex outer core. |
+| `different` | The creator's own: no glow, thick crisp lines, violet board on a 120 grid, a double-size amber outer core, red lightning storm (13 strikes/s), quarter-res jump-flood halo. |
 
 Your own presets live in the **Presets** folder (save, load, copy and paste as JSON; stored in the browser's
 localStorage). `?preset=name` loads those too; a saved preset wins over a built-in with the same name.
