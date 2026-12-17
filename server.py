@@ -107,6 +107,10 @@ class H(http.server.SimpleHTTPRequestHandler):
             v = voice["level"] if fresh else 0.0
             extra = {"voice_bands": voice["bands"]} if fresh and voice["bands"] else {}
             return self._json({**state, "voice": v, **extra, "now": int(time.time() * 1000), "events": evs, "last": ev_id})
+        if u.path == "/voices":   # your own recordings in voices/ (git-ignored), listed in the page's "Try it" panel
+            d = HERE / "voices"
+            names = sorted(p.name for p in d.iterdir() if p.suffix.lower() in (".wav", ".mp3", ".ogg", ".m4a", ".webm")) if d.is_dir() else []
+            return self._json({"voices": ["voices/" + n for n in names]})
         if u.path == "/" and not (HERE / "index.html").exists():
             self.send_response(302)
             self.send_header("Location", "/sphere.html" + ("?" + u.query if u.query else ""))

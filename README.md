@@ -142,6 +142,13 @@ boards answer with ripples and band patches (panel folder *Speaking*).
     POST /voice?bands=lo,lomid,himid,hi        live band levels
     GET  /metrics?since=N                      what the page polls
 
+## Test voices and real audio
+
+The **Try it** panel speaks with a choice of synthetic voices, or **▶ speak (random voice)**. To drive the sphere from
+real sound, drop any audio file onto the page, tick **🎤 microphone** (https or localhost only), or call
+`holo.audio.play(url)`. Put your own recordings in a `voices/` folder next to the page and run `server.py`: they
+appear in the voice list as `my: <name>` (the folder is git-ignored).
+
 ## URL options
 
 | Option | Meaning |
@@ -163,6 +170,7 @@ boards answer with ripples and band patches (panel folder *Speaking*).
 | `outercore=0`, `ocsize=1.15` | Hide the outer core; its size. |
 | `lightning=0\|1\|2`, `boltrate=1.2` | Lightning off / single / branching; strikes per second. |
 | `speak_fx=both` | While speaking: `ripples` (rings sweeping from behind the sphere across the boards), `patches` (board clusters lit by voice band), `both` or `none`. Tuning: `rip_speed`, `rip_width`, `rip_str`, `rip_max`, `patch_size`, `patch_str`, `arc_react` (see SETTINGS.md). |
+| `voice=calm` | Test voice for `speak` with text: `calm`, `bright`, `fast`, `whisper`, `announcer` (synthetic, built syllable by syllable so the four bands move apart like a real voice) or `simple`. |
 | `viaflash=1`, `spokes=1` | Lamps where lights land; spokes on the gyro rings. |
 | `grow=2.2`, `electrons=1`, `pk=1.9` | Floater rhythm, between-layer light count, packet brightness. |
 | `autoexp=0` | Turn off size-aware exposure. |

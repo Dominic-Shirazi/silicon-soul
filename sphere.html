@@ -2162,6 +2162,7 @@ function speak(o) {
     if (fr.length) { VOX.envB = fr; if (!o.env) o.env = fr.map(b => Math.max(...b)); } }
   if (o.env) { const arr = typeof o.env === 'string' ? o.env.split(',').map(Number) : o.env; VOX.env = arr;
     VOX.envStart = o.t0 ? simT + ((Number(o.t0) - clockOffset) - Date.now()) / 1000 : simT; return; }
+  const vn = o.voice || UIV.voice; if (VOICES[vn]) return speak({ ...o, voice: 'simple', bands: synthVoice(o.text, vn) });   // v12: a synthetic voice ('simple' = the old syllable train)
   const len = o.text ? Math.max(0.8, o.text.length / 14) : 2.5; VOX.sylStart = simT; VOX.sylUntil = simT + len;
   VOX.sylPk = Array.from({ length: Math.ceil(len * 4.5) + 2 }, () => rand(0.4, 0.9) * (o.level ?? 1));
 }
@@ -2171,6 +2172,77 @@ function rawVoice() {
   if (simT < VOX.sylUntil) { const x = (simT - VOX.sylStart) * 4.5, k = Math.floor(x), f = x - k; return VOX.sylPk[k] * Math.pow(Math.sin(Math.PI * Math.min(1, f / 0.75)), 2); }
   return 0;
 }
+// v12 TEST VOICES. Synthetic: text -> 20 ms band frames, built syllable by syllable. Each syllable is an onset consonant
+// (fricative s/f/sh/z/ch: a hiss in the high bands; plosive p/t/k/b/d/g: a short gap and a broadband burst; nasal or
+// liquid m/n/l/r/w: a soft low hum) and a vowel (a/o: low-mid, e/i: high-mid, u: low) whose bands get the voice's tilt.
+// Stressed syllables run longer and louder, words get small gaps, commas and full stops real pauses, and the level
+// falls across each sentence, so the four bands move apart the way a real voice's do. Real audio: a recording, a
+// dropped file or the microphone, through an AnalyserNode: 80-300 / 300-1000 / 1000-3000 / 3000-8000 Hz, auto-gained.
+const VOICES = {
+  calm:      { rate: 3.7, tilt: [1.0, 0.85, 0.45, 0.25], lvl: 0.85, jit: 0.25 },
+  bright:    { rate: 4.6, tilt: [0.55, 0.9, 0.8, 0.45], lvl: 0.9, jit: 0.3 },
+  fast:      { rate: 6.2, tilt: [0.8, 0.85, 0.6, 0.35], lvl: 0.85, jit: 0.35 },
+  whisper:   { rate: 4.0, tilt: [0.15, 0.35, 0.85, 1.0], lvl: 0.75, jit: 0.3, breathy: 1 },
+  announcer: { rate: 3.9, tilt: [1.0, 0.95, 0.6, 0.35], lvl: 1.0, jit: 0.45 },
+};
+function synthVoice(text, name) {
+  const V = VOICES[name] || VOICES.calm, F = [], push = (n, b) => { for (let i = 0; i < n && F.length < 3000; i++) F.push(typeof b === 'function' ? b(i / Math.max(1, n - 1)) : b); };
+  const n = ms => Math.max(1, Math.round(ms / 20 * rand(0.8, 1.2))), T = V.tilt, br = V.breathy ? 1 : 0;
+  const sentences = String(text || 'Hello there. All systems are running normally.').split(/(?<=[.!?;,])\s+/);
+  for (const s of sentences) {
+    const words = s.match(/[a-z']+[.!?;,]?/gi) || []; let decl = 1;
+    words.forEach((w, wi) => {
+      const syl = w.toLowerCase().match(/[^aeiouy]*[aeiouy]+(?:[^aeiouy]*$)?/g) || [w];
+      syl.forEach((sy, si) => {
+        const stress = si === 0 && (syl.length > 1 || Math.random() < 0.6) ? rand(1.15, 1.4) : rand(0.75, 1.0), L = V.lvl * decl * stress * rand(1 - V.jit, 1);
+        const c = sy.match(/^[^aeiouy]*/)[0], v = (sy.match(/[aeiouy]/) || ['a'])[0];
+        if (/sh|ch|[szfxc]/.test(c)) push(n(80), () => [0.05, 0.15 * L, 0.55 * L, 0.9 * L]);
+        else if (/[ptkbdgq]/.test(c)) { push(n(25), [0, 0, 0, 0]); push(1, [0.5 * L, 0.6 * L, 0.7 * L, 0.6 * L]); }
+        else if (/[mnlrw]/.test(c)) push(n(50), () => [0.55 * L, 0.35 * L, 0.08 * L, 0.02]);
+        const f = v === 'a' || v === 'o' ? [0.75, 1.0, 0.45, 0.15] : v === 'e' || v === 'i' || v === 'y' ? [0.6, 0.55, 1.0, 0.3] : [1.0, 0.55, 0.2, 0.08];
+        const dur = n(1000 / V.rate * 0.75 * stress);
+        push(dur, x => { const e = Math.pow(Math.sin(Math.PI * Math.min(1, 0.12 + x * 0.88)), 0.6), wob = 1 + 0.12 * Math.sin(x * 9 + wi);
+          return f.map((g, b) => Math.min(1, (br ? (b < 2 ? g * 0.3 : g * 0.7 + 0.25) : g) * T[b] * L * e * (b === 0 ? wob : 1) * rand(0.85, 1.1))); });
+        const coda = sy.match(/[^aeiouy]+$/); if (si === syl.length - 1 && coda && /[sz]/.test(coda[0])) push(n(70), () => [0.02, 0.1 * L, 0.45 * L, 0.8 * L]);
+      });
+      decl = Math.max(0.65, decl - 0.35 / Math.max(3, words.length));
+      const p = w.slice(-1); push(p === ',' || p === ';' ? n(260) : /[.!?]/.test(p) ? n(480) : Math.random() < 0.7 ? n(40) : 0, [0, 0, 0, 0]);
+    });
+  }
+  return F;
+}
+const UIV = { voice: VOICES[Q.get('voice')] || Q.get('voice') === 'simple' ? Q.get('voice') : 'calm', mic: false };
+const AUD = { ctx: null, an: null, src: null, el: null, mic: null, fd: null, td: null, pk: 1e-6, pkB: [1e-6, 1e-6, 1e-6, 1e-6], on: false };
+function audioGraph() {
+  if (!AUD.ctx) { AUD.ctx = new (window.AudioContext || window.webkitAudioContext)(); AUD.an = AUD.ctx.createAnalyser(); AUD.an.fftSize = 1024; AUD.an.smoothingTimeConstant = 0.25;
+    AUD.fd = new Float32Array(AUD.an.frequencyBinCount); AUD.td = new Float32Array(AUD.an.fftSize); }
+  if (AUD.ctx.state === 'suspended') AUD.ctx.resume();
+  return AUD.ctx;
+}
+function stopAudio() { if (AUD.el) { AUD.el.pause(); AUD.el = null; } if (AUD.src) { AUD.src.disconnect(); AUD.src = null; }
+  if (AUD.mic) { AUD.mic.getTracks().forEach(t => t.stop()); AUD.mic = null; } AUD.on = false; }
+function playAudio(url) {   // a recording or dropped file: heard, and drives the sphere while it plays
+  const ctx = audioGraph(); stopAudio(); const el = new Audio(); el.src = url; el.crossOrigin = 'anonymous';
+  AUD.el = el; AUD.src = ctx.createMediaElementSource(el); AUD.src.connect(AUD.an); AUD.an.connect(ctx.destination);
+  el.onended = () => { if (AUD.el === el) stopAudio(); }; AUD.on = true; el.play().catch(e => console.warn('audio', e));
+}
+async function micOn(on) {   // the microphone (needs https or localhost); not routed to the speakers
+  stopAudio(); if (!on) return; const ctx = audioGraph();
+  try { AUD.mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } });
+    try { AUD.an.disconnect(); } catch (e) {}
+    AUD.src = ctx.createMediaStreamSource(AUD.mic); AUD.src.connect(AUD.an); AUD.on = true; } catch (e) { console.warn('microphone', e); }
+}
+function audioTick(dt) {
+  if (!AUD.on) return; const an = AUD.an, sr = AUD.ctx.sampleRate, bw = sr / an.fftSize; an.getFloatFrequencyData(AUD.fd); an.getFloatTimeDomainData(AUD.td);
+  let ss = 0; for (const x of AUD.td) ss += x * x; const rms = Math.sqrt(ss / AUD.td.length), dec = Math.exp(-dt / 4);
+  AUD.pk = Math.max(rms, AUD.pk * dec, 0.02); const gate = 20 * Math.log10(rms + 1e-9) > -50 ? 1 : 0;
+  const R = [[80, 300], [300, 1000], [1000, 3000], [3000, 8000]], tilt = [1, 1.2, 1.8, 2.6];
+  const b = R.map(([lo, hi], k) => { let e = 0, c = 0; for (let i = Math.max(1, Math.floor(lo / bw)); i <= Math.min(AUD.fd.length - 1, Math.ceil(hi / bw)); i++) { e += Math.pow(10, AUD.fd[i] / 10); c++; }
+    e = c ? e / c : 0; AUD.pkB[k] = Math.max(e, AUD.pkB[k] * dec, 1e-9); return Math.min(1, Math.sqrt(e / Math.max(...AUD.pkB)) * tilt[k]) * gate; });
+  VOX.live = Math.min(1, gate * rms / AUD.pk * 1.1); VOX.liveAt = simT; VOX.liveB = b; VOX.liveBAt = simT;
+}
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', e => { const f = [...(e.dataTransfer?.files || [])].find(f => /^(audio|video)\//.test(f.type)); if (f) { e.preventDefault(); playAudio(URL.createObjectURL(f)); } });
 const aAt = delay => VOX.buf[Math.max(0, Math.floor((simT - delay) * 100)) & 255];
 const bandAt = (b, delay) => VOX.bb[b & 3][Math.max(0, Math.floor((simT - delay) * 100)) & 255];
 function waveOrigin() {
@@ -2180,6 +2252,7 @@ function waveOrigin() {
   return v;
 }
 function updateVoice(dt) {
+  audioTick(dt);
   const raw = rawVoice(), tau = raw > VOX.a ? 0.03 : 0.18; VOX.a += (raw - VOX.a) * (1 - Math.exp(-dt / tau));
   const k1 = Math.floor(simT * 100); for (let k = Math.max(VOX.bufK + 1, k1 - 255); k <= k1; k++) VOX.buf[k & 255] = VOX.a; VOX.bufK = k1;
   let mn = 1; for (let k = 0; k < 15; k++) mn = Math.min(mn, VOX.buf[(k1 - k) & 255]);
@@ -2667,8 +2740,19 @@ function buildGUI() {
   const tryF = gui.addFolder('Try it');   // test buttons for phones (no keyboard: S speak, T task)
   const LINES = ['Hello. All systems are running normally.', 'Good evening. I have finished compiling the report, and three tasks are still running in the background.',
     'Searching the network now. This may take a moment while I cross-reference the results.'];
-  tryF.add({ go() { onEvent('speak', { text: LINES[0] }); } }, 'go').name('▶ speak (short)');
-  tryF.add({ go() { onEvent('speak', { text: LINES[1] + ' ' + LINES[2] }); } }, 'go').name('▶ speak (long)');
+  // v12: test voices. Synthetic ones speak the lines; "my: ..." are your own recordings in voices/ (listed by server.py).
+  const VOPTS = () => [...Object.keys(VOICES), 'simple', ...(UIV.recs || []).map(r => 'my: ' + r.split('/').pop().replace(/\.\w+$/, ''))];
+  const talk = text => { const v = UIV.voice; if (v.startsWith('my: ')) { const r = UIV.recs.find(r => r.includes('/' + v.slice(4) + '.')); if (r) return playAudio(r); }
+    if (!UIV.mic) stopAudio(); onEvent('speak', { text }); };
+  let vCtl = tryF.add(UIV, 'voice', VOPTS()).name('test voice');
+  tryF.add({ go() { talk(LINES[0]); } }, 'go').name('▶ speak (short)');
+  tryF.add({ go() { talk(LINES[1] + ' ' + LINES[2]); } }, 'go').name('▶ speak (long)');
+  tryF.add({ go() { const o = VOPTS().filter(v => v !== 'simple'); UIV.voice = o[Math.floor(Math.random() * o.length)]; vCtl.updateDisplay(); talk(LINES[Math.floor(Math.random() * 3)]); } }, 'go').name('▶ speak (random voice)');
+  tryF.add(UIV, 'mic').name('🎤 microphone').onChange(micOn);
+  vCtl.domElement.title = 'Which voice the speak buttons use. calm, bright, fast, whisper, announcer: synthetic voices built from the text, syllable by syllable. simple: the old plain pulse train. my: ...: your own recordings from the voices/ folder (when run with server.py). You can also drop any audio file onto the page, or use ?voice=whisper in the URL.';
+  tryF.controllers.at(-1).domElement.title = 'Drive the sphere from your microphone. Needs https or localhost, so it works on the GitHub Pages demo but not over plain http.';
+  fetch('voices').then(r => r.ok ? r.json() : null).then(j => { if (!j?.voices?.length) return; UIV.recs = j.voices;
+    const el = vCtl.domElement.nextSibling, tip = vCtl.domElement.title; vCtl = vCtl.options(VOPTS()).name('test voice'); vCtl.domElement.title = tip; tryF.$children.insertBefore(vCtl.domElement, el); }).catch(() => {});
   tryF.add({ go() { onEvent('think'); } }, 'go').name('▶ think');
   tryF.add({ go() { onEvent('task'); } }, 'go').name('▶ new task');
   tryF.add({ go() { onEvent('alert'); } }, 'go').name('▶ alert');
@@ -2767,7 +2851,7 @@ const skin = layer => SKINS[layer][P.skin[layer]] || Object.values(SKINS[layer])
 function rebuildAll() { skin('surface').build(); if (!FLAT) skin('outerSurface').build(); buildChunks(); attachChunks(); }
 window.holo = { spawnCarrier, SKINS, pause(v = true) { paused = v; }, exposure, growers, spawnGrower, bolts, spawnBolt, scene, root, get chunkS() { return chunkS; }, get fragS() { return fragS; }, get footS() { return footS; }, get outerCore() { return outerCore; },
   solo(on = true) { SOLO = on; for (const o of root.children) if (o !== surface.mesh) o.visible = !on; face.visible = !on; surface.mat.uniforms.uAlpha.value = on ? 0.12 : 1; },   // debug: chips alone
-  event: onEvent, metrics: applyMetrics, preset: loadPresetByName, presets: BUILTIN, P, RIP, speaking: updateSpeaking, arcs, panels, carriers, chunks, tiles, links, VOX, SIG, counts: strokeCounts, insp, camera, controls, get surface() { return surface; }, rebuild: rebuildAll,
+  event: onEvent, metrics: applyMetrics, audio: { play: playAudio, mic: micOn, stop: stopAudio, voice: synthVoice, AUD }, preset: loadPresetByName, presets: BUILTIN, P, RIP, speaking: updateSpeaking, arcs, panels, carriers, chunks, tiles, links, VOX, SIG, counts: strokeCounts, insp, camera, controls, get surface() { return surface; }, rebuild: rebuildAll,
   bench, RQ, render, fitMip: () => MIPFIT, strokeCount,
   ff(sec) { for (let i = 0; i < sec * 30; i++) step(1 / 30); },
   tileLift(i, h) { if (tiles[i]) tiles[i].ovr = h; },

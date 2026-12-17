@@ -12,3 +12,5 @@ vendor/jsm/**
 !vendor/jsm/controls/OrbitControls.js
 !vendor/jsm/libs/lil-gui.module.min.js
 !vendor/jsm/postprocessing/Pass.js
+# your own voice recordings for the "Try it" panel (served by server.py at /voices): never publish
+voices/
